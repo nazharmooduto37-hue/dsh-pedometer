@@ -73,6 +73,21 @@ dsh plugin --profile desktop add link:<本目录绝对路径>
 - 音效是 WebAudio 现场合成（无音频文件），需要一次用户点击才能出声——猛踹本身就是点击。
 - 与「引用文本」「刻舟求剑」互不干扰，各自占自己的座位。
 
+## 发布
+
+仓库自带 `publish.ps1`，一条命令完成建仓库 → push → 打 tag → 打包 → 建 release 并上传：
+
+```powershell
+# 有 PAT（classic，勾 repo）
+.\publish.ps1 -Token ghp_xxxxxxxx
+
+# 或凭据管理器里已登录过 GitHub
+.\publish.ps1 -UseStoredCredential
+
+# 需要走代理时
+.\publish.ps1 -UseStoredCredential -Proxy http://127.0.0.1:7892
+```
+
 ## License
 
 MIT
