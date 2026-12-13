@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560" role="img" aria-label="计步器状态条与猛踹卡片">
+  <defs>
+    <linearGradient id="pdBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14161c"/>
+      <stop offset="1" stop-color="#0e1015"/>
+    </linearGradient>
+    <linearGradient id="pdSweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e2ecff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#e2ecff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#e2ecff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="pdShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect width="1040" height="560" rx="16" fill="url(#pdBg)"/>
+  <rect x="0.5" y="0.5" width="1039" height="559" rx="16" fill="none" stroke="#26292f"/>
+
+  <g font-family="'Segoe UI', system-ui, sans-serif">
+    <!-- 状态条 -->
+    <g>
+      <text x="56" y="76" fill="#a8a8a8" font-size="17" font-weight="600">步 <tspan font-size="22" fill="#e8e8e8">12</tspan></text>
+      <circle cx="112" cy="70" r="2" fill="#7c8798"/>
+      <text x="128" y="76" fill="#e0b341" font-size="15">6m42s 前</text>
+      <text x="216" y="76" fill="#7c8798" font-size="14">tool · pwsh</text>
+      <rect x="812" y="56" width="76" height="28" rx="8" fill="rgba(255,107,107,.12)" stroke="rgba(255,107,107,.45)"/>
+      <text x="832" y="75" fill="#ff6b6b" font-size="14">猛踹</text>
+      <text x="906" y="75" fill="#8b8b8b" font-size="14">重置</text>
+    </g>
+    <rect x="52" y="92" width="936" height="1" fill="#22262d"/>
+    <rect x="52" y="58" width="300" height="28" rx="6" fill="url(#pdSweep)" opacity="0.55"/>
+
+    <!-- 会话内容示意 -->
+    <g fill="#5e6878" font-size="14">
+      <text x="56" y="136">assistant · 正在改 client.js，先跑一次 typecheck</text>
+      <text x="56" y="164">tool/call · pwsh “node --check client.js”</text>
+      <text x="56" y="192">— 六分钟没有新的 tool/result —</text>
+    </g>
+
+    <!-- 猛踹卡片 -->
+    <g filter="url(#pdShadow)">
+      <rect x="252" y="228" width="536" height="272" rx="14" fill="#1d1f25" stroke="#33373f"/>
+      <text x="276" y="260" fill="#ff6b6b" font-size="15" font-weight="600">猛踹</text>
+      <text x="322" y="260" fill="#7c8798" font-size="13">卡住分析 · 不进上下文</text>
+      <line x1="252" y1="274" x2="788" y2="274" stroke="#33373f"/>
+
+      <g font-size="14.5" fill="#c9cfd9">
+        <text x="276" y="306" fill="#8fb4ff" font-weight="600">判断</text>
+        <text x="276" y="328">卡住 —— 一条工具调用 6 分钟没有返回。</text>
+
+        <text x="276" y="364" fill="#8fb4ff" font-weight="600">依据</text>
+        <text x="276" y="386">最后一条事件是 tool/call pwsh，其后没有任何 result。</text>
+        <text x="276" y="408">同期没有 llm/retry，说明不是模型侧在重试。</text>
+
+        <text x="276" y="444" fill="#8fb4ff" font-weight="600">建议</text>
+        <text x="276" y="466">再等 2 分钟；仍无 result 就停掉重跑，或换成本地命令。</text>
+      </g>
+
+      <rect x="612" y="462" width="76" height="26" rx="7" fill="none" stroke="#3d424c"/>
+      <text x="622" y="480" fill="#c9cfd9" font-size="12.5">再踹一次</text>
+      <rect x="700" y="462" width="64" height="26" rx="7" fill="#4d7cff"/>
+      <text x="716" y="480" fill="#fff" font-size="12.5">关闭</text>
+    </g>
+
+    <text x="56" y="524" fill="#5e6878" font-size="13">步数在涨就是在干活；步数停住、时间在走，就该踹一脚</text>
+  </g>
+</svg>

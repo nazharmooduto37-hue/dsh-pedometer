@@ -1,0 +1,14 @@
+- insert:
+    - id: pedometer
+      name: '@local/pedometer'
+      config:
+        # 留空 = 用 profile 当前默认模型路由（最便宜的一档）。
+        provider: ''
+        model: ''
+        maxTokens: 520
+        timeoutMs: 45000
+        # 「猛踹」解锁阈值：会话在跑且这么久没有新步骤。
+        idleMs: 300000
+        # 送给模型的事件条数窗口。
+        eventWindow: 24
+        temperature: 0.2

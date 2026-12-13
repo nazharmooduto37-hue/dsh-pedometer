@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "Step counter",
+    "description": "Per-session steps with a live idle clock; when a session is running but has not taken a step for 5 minutes, Kick unlocks — three shrieks plus a stall analysis that never enters the context.",
+    "detail": "docs/DETAIL.md"
+  },
+  "steps": "steps",
+  "idle": "ago",
+  "none": "no steps yet",
+  "kick": "Kick",
+  "locked": "unlocks while running and 5 min without a step",
+  "reset": "Reset",
+  "done": "fresh",
+  "kicked": "Kicking…",
+  "failed": "No answer",
+  "close": "Close",
+  "again": "Kick again",
+  "hint": "stall analysis · not added to context",
+  "empty": "let it take a few steps first"
+}
