@@ -131,6 +131,33 @@ window.__ModuleLoader__.load({
       return `${seconds}s`
     }
 
+    /** 工具名对普通读者没有意义，中文界面直接说人话。 */
+    const TOOL_WORDS = [
+      [/^(pwsh|bash|shell|terminal|exec)/i, '跑命令'],
+      [/^(read|write|edit|str_replace|fs|file)/i, '读写文件'],
+      [/^(glob|grep|search|find)/i, '找代码'],
+      [/^web_?search/i, '查网页'],
+      [/^web_?fetch/i, '读网页'],
+      [/^skill/i, '查技能'],
+      [/^(subagent|agent)/i, '派手下'],
+      [/^todo/i, '列清单'],
+      [/^(present|deliverable)/i, '出交付'],
+      [/^(image|video)_?generate/i, '画图'],
+      [/^android/i, '控安卓'],
+      [/^mcp__windows/i, '操作桌面'],
+      [/^job/i, '后台任务'],
+      [/^schedule/i, '排计划'],
+      [/^ask_user/i, '问你'],
+      [/^(compact|retry|remember|goal)/i, '整理'],
+    ]
+
+    const toolWord = name => {
+      for (const [pattern, word] of TOOL_WORDS) {
+        if (pattern.test(name)) return word
+      }
+      return '干活'
+    }
+
     // ---------------------------------------------------------------- sounds
 
     /** 三声尖叫都用 WebAudio 现场合成，不塞音频文件。 */
@@ -272,14 +299,18 @@ window.__ModuleLoader__.load({
       const idleHot = idle >= threshold
       const idleRatio = Math.max(0, Math.min(1, threshold === 0 ? 0 : idle / threshold))
       const idleTone = idleHot ? ' pd-alert' : idle >= threshold * 0.4 ? ' pd-warn' : ''
-      const chip = (state?.lastLabel ?? '').replace(/^tool · /, '').replace(/^assistant$/, 'AI')
       const cjk = /[\u4e00-\u9fff]/.test(tr(t, 'steps'))
+      const rawLabel = state?.lastLabel ?? ''
+      const toolName = rawLabel.replace(/^tool · /, '')
+      const isTool = rawLabel.startsWith('tool · ')
+      const chip = rawLabel === '' ? '' : isTool ? (cjk ? toolWord(toolName) : toolName) : 'AI'
       const idleText = cjk ? `${formatIdle(idle, true)}${tr(t, 'idle')}` : `${formatIdle(idle, false)} ${tr(t, 'idle')}`
       const stateWord = idleHot ? tr(t, 'stalled') : idle >= threshold * 0.4 ? tr(t, 'slowing') : tr(t, 'running')
-      const lastStep = (state?.lastLabel ?? '').replace(/^tool · /, cjk ? '工具 ' : 'tool ')
-      const idleTitle = state === null || state.lastLabel === ''
+      const idleTitle = rawLabel === ''
         ? tr(t, 'none')
-        : cjk ? `最后一步：${lastStep}` : `last step: ${lastStep}`
+        : cjk
+          ? `最后一步：${isTool ? `${toolWord(toolName)}（${toolName}）` : 'AI 说完'}`
+          : `last step: ${isTool ? toolName : 'assistant'}`
 
       return h('div', { className: 'pd-strip' }, [
         h('style', { key: 'css' }, CSS),
