@@ -28,9 +28,6 @@ window.__ModuleLoader__.load({
       again: '再踹一次',
       hint: '卡住分析 · 不进上下文',
       empty: '先让它走两步',
-      running: '在跑',
-      slowing: '变慢',
-      stalled: '卡住',
     }
     const en = {
       steps: 'steps',
@@ -46,9 +43,6 @@ window.__ModuleLoader__.load({
       again: 'Kick again',
       hint: 'stall analysis · not added to context',
       empty: 'let it take a few steps first',
-      running: 'running',
-      slowing: 'slowing',
-      stalled: 'stalled',
     }
 
     const CSS = `
@@ -63,9 +57,6 @@ window.__ModuleLoader__.load({
 .pd-idle span{font-size:10.5px;font-weight:700;letter-spacing:.5px;opacity:.7}
 .pd-idle.pd-warn b,.pd-idle.pd-warn span{color:var(--dsw-alias-state-warning-primary,#e6b73f)}
 .pd-idle.pd-alert b,.pd-idle.pd-alert span{color:var(--dsw-alias-state-error-primary,#ff6b6b)}
-.pd-state{flex:none;font-size:10px;font-weight:800;letter-spacing:.8px;opacity:.78;color:var(--dsw-alias-label-secondary,#b9bdc6)}
-.pd-state.pd-warn{opacity:.95;color:var(--dsw-alias-state-warning-primary,#e6b73f)}
-.pd-state.pd-alert{opacity:1;color:var(--dsw-alias-state-error-primary,#ff6b6b)}
 .pd-chip{flex:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.7px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--dsw-alias-label-secondary,#b9bdc6)}
 .pd-spacer{flex:1 1 auto}
 .pd-btn{border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#8b8b8b);font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -111,23 +102,20 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 中文用「分/秒/时」，其余语言用 m/s/h。
+     * 静默时长按 d / h / m / s 组合，中文界面后缀「前」，其余语言后缀 ago。
      * @param ms 距上一步的毫秒数
-     * @param cjk 当前界面是否为中文
      */
-    const formatIdle = (ms, cjk) => {
+    const formatIdle = ms => {
       if (!Number.isFinite(ms) || ms < 0) return '—'
       const total = Math.floor(ms / 1000)
       const seconds = total % 60
       const minutes = Math.floor(total / 60) % 60
-      const hours = Math.floor(total / 3600)
-      if (cjk) {
-        if (hours > 0) return `${hours}时${String(minutes).padStart(2, '0')}分`
-        if (minutes > 0) return `${minutes}分${String(seconds).padStart(2, '0')}秒`
-        return `${seconds}秒`
-      }
-      if (hours > 0) return `${hours}h${String(minutes).padStart(2, '0')}m`
-      if (minutes > 0) return `${minutes}m${String(seconds).padStart(2, '0')}s`
+      const hours = Math.floor(total / 3600) % 24
+      const days = Math.floor(total / 86400)
+      const pad = value => String(value).padStart(2, '0')
+      if (days > 0) return `${days}d${pad(hours)}h`
+      if (hours > 0) return `${hours}h${pad(minutes)}m`
+      if (minutes > 0) return `${minutes}m${pad(seconds)}s`
       return `${seconds}s`
     }
 
@@ -304,8 +292,7 @@ window.__ModuleLoader__.load({
       const toolName = rawLabel.replace(/^tool · /, '')
       const isTool = rawLabel.startsWith('tool · ')
       const chip = rawLabel === '' ? '' : isTool ? (cjk ? toolWord(toolName) : toolName) : 'AI'
-      const idleText = cjk ? `${formatIdle(idle, true)}${tr(t, 'idle')}` : `${formatIdle(idle, false)} ${tr(t, 'idle')}`
-      const stateWord = idleHot ? tr(t, 'stalled') : idle >= threshold * 0.4 ? tr(t, 'slowing') : tr(t, 'running')
+      const idleText = cjk ? `${formatIdle(idle)}${tr(t, 'idle')}` : `${formatIdle(idle)} ago`
       const idleTitle = rawLabel === ''
         ? tr(t, 'none')
         : cjk
@@ -323,7 +310,6 @@ window.__ModuleLoader__.load({
           h('span', { key: 'idle', className: `pd-idle${idleTone}`, title: idleTitle }, [
             h('b', { key: 'v' }, idleText),
           ]),
-          h('span', { key: 'state', className: `pd-state${idleTone}` }, stateWord),
           chip === '' ? null : h('span', { key: 'chip', className: 'pd-chip', title: idleTitle }, chip),
           h('span', { key: 'spacer', className: 'pd-spacer' }),
           h('button', {
